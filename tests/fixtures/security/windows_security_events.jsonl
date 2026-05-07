@@ -1,0 +1,3 @@
+{"EventID":4625,"TimeCreated":{"SystemTime":"2026-05-07T10:00:00.123Z"},"Computer":"WS01","Message":"An account failed to log on.","EventData":{"TargetUserName":"bob","IpAddress":"10.0.0.10","IpPort":"51515","FailureReason":"Unknown user name or bad password.","Status":"0xC000006D","SubStatus":"0xC000006A"}}
+{"EventID":4624,"TimeCreated":"2026-05-07T10:00:05.000Z","Computer":"WS01","Message":"An account was successfully logged on.","EventData":{"TargetUserName":"alice","IpAddress":"10.0.0.11","IpPort":"51516"}}
+
