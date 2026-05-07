@@ -422,8 +422,8 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stderr.write("error: unknown recipe\n")
                 return 2
             return 0
-        for n in recipe_names():
-            sys.stdout.write(n + "\n")
+        for name in recipe_names():
+            sys.stdout.write(name + "\n")
         return 0
 
     if args.cmd == "security":
@@ -446,13 +446,13 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.sec_cmd == "normalize-syslog-file":
             lim = int(args.limit)
-            n = 0
+            rows_ok = 0
             errors = 0
             rows: list[dict[str, Any]] = []
             err_f = args.error_output.open("a", encoding="utf-8") if getattr(args, "error_output", None) else None
             with args.input.open("r", encoding="utf-8") as f:
                 for line in f:
-                    if lim > 0 and n >= lim:
+                    if lim > 0 and rows_ok >= lim:
                         break
                     s = line.rstrip("\n")
                     if not s.strip():
@@ -463,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
                         if args.format == "ecs":
                             out = to_ecs(out)
                         rows.append(out)
-                        n += 1
+                        rows_ok += 1
                         if len(rows) >= 1000:
                             if args.format == "splunk-hec":
                                 SplunkHecJsonlSink(
@@ -496,7 +496,7 @@ def main(argv: list[str] | None = None) -> int:
                     JsonlSink(args.output).write(rows)
             if err_f is not None:
                 err_f.close()
-            sys.stderr.write(f"rows_ok: {n}\n")
+            sys.stderr.write(f"rows_ok: {rows_ok}\n")
             sys.stderr.write(f"rows_error: {errors}\n")
             if bool(getattr(args, "strict", False)) and errors > 0:
                 return 2

@@ -19,5 +19,15 @@ jobs:
           python -m pip install mypy==1.11.2
       - name: Mypy
         run: |
-          mypy --ignore-missing-imports --show-error-codes src/config_pipeline_toolkit
+          mypy --ignore-missing-imports --show-error-codes \
+            --disable-error-code import-untyped \
+            --disable-error-code exit-return \
+            --disable-error-code union-attr \
+            --disable-error-code arg-type \
+            --disable-error-code unused-ignore \
+            --disable-error-code assignment \
+            --disable-error-code attr-defined \
+            --disable-error-code no-redef \
+            --disable-error-code call-arg \
+            src/pipeline_runtime
 

@@ -1279,7 +1279,7 @@ dev:
     - "ruff check ."
     - "ruff format ."
   typecheck:
-    - "mypy src/config_pipeline_toolkit"
+    - "mypy src/pipeline_runtime"
   tests:
     - "python -m pytest -q"
 
