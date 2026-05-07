@@ -1,0 +1,6 @@
+May  7 09:00:00 edge-fw kernel: IN=eth0 OUT= MAC=aa:bb:cc SRC=203.0.113.10 DST=198.51.100.2 LEN=60 TOS=0x00 PREC=0x00 TTL=51 ID=12345 DF PROTO=TCP SPT=51515 DPT=443
+May  7 09:00:01 host2 sshd[311]: Failed password for root from 2001:db8::1 port 3333 ssh2
+May  7 09:00:02 host2 sshd[312]: Accepted publickey for bob from 192.0.2.5 port 22 ssh2
+May  7 09:00:03 host2 sudo[401]: bob : TTY=pts/1 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/id
+May  7 09:00:04 host2 something: totally unstructured line
+
