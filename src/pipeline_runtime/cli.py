@@ -142,6 +142,9 @@ def _build_parser() -> argparse.ArgumentParser:
     syslog_file.add_argument("--output", type=Path, required=True)
     syslog_file.add_argument("--limit", type=int, default=0)
     syslog_file.add_argument("--format", choices=["normalized", "splunk-hec", "ecs"], default="normalized")
+    syslog_file.add_argument("--strict", action="store_true", help="Fail if any line cannot be parsed/normalized")
+    syslog_file.add_argument("--max-errors", type=int, default=0, help="Stop after N errors (0 means unlimited)")
+    syslog_file.add_argument("--error-output", type=Path, default=None, help="If set, write bad lines to this file")
     syslog_file.add_argument("--hec-host", type=str, default="localhost")
     syslog_file.add_argument("--hec-source", type=str, default="pipeline-runtime")
     syslog_file.add_argument("--hec-sourcetype", type=str, default="pipeline_runtime:security")
@@ -444,7 +447,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.sec_cmd == "normalize-syslog-file":
             lim = int(args.limit)
             n = 0
+            errors = 0
             rows: list[dict[str, Any]] = []
+            err_f = args.error_output.open("a", encoding="utf-8") if getattr(args, "error_output", None) else None
             with args.input.open("r", encoding="utf-8") as f:
                 for line in f:
                     if lim > 0 and n >= lim:
@@ -472,6 +477,11 @@ def main(argv: list[str] | None = None) -> int:
                                 JsonlSink(args.output).write(rows)
                             rows = []
                     except Exception:
+                        errors += 1
+                        if err_f is not None:
+                            err_f.write(s + "\n")
+                        if int(getattr(args, "max_errors", 0)) > 0 and errors >= int(getattr(args, "max_errors", 0)):
+                            break
                         continue
             if rows:
                 if args.format == "splunk-hec":
@@ -484,7 +494,12 @@ def main(argv: list[str] | None = None) -> int:
                     ).write(rows)
                 else:
                     JsonlSink(args.output).write(rows)
+            if err_f is not None:
+                err_f.close()
             sys.stderr.write(f"rows_ok: {n}\n")
+            sys.stderr.write(f"rows_error: {errors}\n")
+            if bool(getattr(args, "strict", False)) and errors > 0:
+                return 2
             return 0
         return 2
 

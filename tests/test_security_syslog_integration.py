@@ -54,3 +54,45 @@ def test_cli_security_normalize_syslog_runs() -> None:
     obj = json.loads(p.stdout)
     assert obj["activity"] == "ssh_login_succeeded"
 
+
+def test_cli_security_normalize_syslog_file_strict_fails_on_errors(tmp_path: Path) -> None:
+    repo = Path(__file__).resolve().parents[1]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(repo / "src") + ((os.pathsep + env["PYTHONPATH"]) if env.get("PYTHONPATH") else "")
+
+    inp = tmp_path / "in.log"
+    out = tmp_path / "out.jsonl"
+    bad = tmp_path / "bad.log"
+    inp.write_text(
+        "\n".join(
+            [
+                "May  7 01:23:45 host1 sshd[1]: Accepted password for alice from 10.0.0.1 port 22 ssh2",
+                "this is not syslog",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    p = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pipeline_runtime.cli",
+            "security",
+            "normalize-syslog-file",
+            "--input",
+            str(inp),
+            "--output",
+            str(out),
+            "--strict",
+            "--error-output",
+            str(bad),
+        ],
+        cwd=str(repo),
+        text=True,
+        capture_output=True,
+        env=env,
+    )
+    assert p.returncode != 0
+    assert bad.read_text(encoding="utf-8").strip() == "this is not syslog"
