@@ -35,3 +35,14 @@ Do not commit secrets:
 
 The repository includes a security workflow (`pip-audit`) to detect known vulnerable dependencies.
 
+### Reporting vulnerabilities
+
+If you believe you have found a security vulnerability:
+
+- Do **not** open a public issue with exploit details.
+- Share a minimal report including affected versions and reproduction steps.
+- Redact secrets and tokens from logs before sharing.
+
+This repository is designed for local-first operation; any environment-specific operational security
+should be handled by your organization’s security team.
+
