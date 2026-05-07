@@ -1,0 +1,4 @@
+{"timestamp":"2026-05-07T10:00:00.000000+0000","event_type":"dns","src_ip":"10.0.0.10","src_port":5353,"dest_ip":"8.8.8.8","dest_port":53,"dns":{"type":"query","rrname":"example.com","rrtype":"A"}}
+{"timestamp":"2026-05-07T10:00:01.000000+0000","event_type":"alert","src_ip":"10.0.0.10","src_port":12345,"dest_ip":"10.0.0.20","dest_port":22,"alert":{"signature":"ET SCAN Possible SSH Scan","severity":2,"category":"Attempted Information Leak"}}
+{"timestamp":"2026-05-07T10:00:02.000000+0000","event_type":"flow","src_ip":"10.0.0.10","src_port":33333,"dest_ip":"10.0.0.20","dest_port":22,"flow":{"pkts_toserver":10,"pkts_toclient":7}}
+
