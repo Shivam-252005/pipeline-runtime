@@ -60,6 +60,7 @@ See `CONTRIBUTING.md`.
 
 ## Docs
 
+- `docs/SECURITY_LOG_PIPELINE.md` (production workflow)
 - `docs/CONFIG.md`
 - `docs/PROCESSORS.md`
 - `docs/PIPELINE_SPEC.md`
