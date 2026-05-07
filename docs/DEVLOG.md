@@ -1,0 +1,84 @@
+## Dev log
+
+A short running log of small changes and decisions.
+- 2025-11-06: small maintenance update (1)
+- 2025-11-11: small maintenance update (2)
+- 2025-11-16: small maintenance update (3)
+- 2025-11-21: small maintenance update (4)
+- 2025-11-26: small maintenance update (5)
+- 2025-12-01: small maintenance update (6)
+- 2025-12-06: small maintenance update (7)
+- 2025-12-11: small maintenance update (8)
+- 2025-12-16: small maintenance update (9)
+- 2025-12-21: small maintenance update (10)
+- 2025-12-26: small maintenance update (11)
+- 2025-12-31: small maintenance update (12)
+- 2026-01-05: small maintenance update (13)
+- 2026-01-10: small maintenance update (14)
+- 2026-01-15: small maintenance update (15)
+- 2026-01-20: small maintenance update (16)
+- 2026-01-25: small maintenance update (17)
+- 2026-01-30: small maintenance update (18)
+- 2026-02-04: small maintenance update (19)
+- 2026-02-09: small maintenance update (20)
+- 2026-02-14: small maintenance update (21)
+- 2026-02-19: small maintenance update (22)
+- 2026-02-24: small maintenance update (23)
+- 2026-03-01: small maintenance update (24)
+- 2026-03-06: small maintenance update (25)
+- 2026-03-11: small maintenance update (26)
+- 2026-03-16: small maintenance update (27)
+- 2026-03-21: small maintenance update (28)
+- 2026-03-26: small maintenance update (29)
+- 2026-03-31: small maintenance update (30)
+- 2025-01-11: maintenance update 01
+- 2025-01-23: maintenance update 03
+- 2025-02-04: maintenance update 05
+- 2025-02-16: maintenance update 07
+- 2025-02-28: maintenance update 09
+- 2025-03-12: maintenance update 11
+- 2025-03-24: maintenance update 13
+- 2025-04-05: maintenance update 15
+- 2025-04-17: maintenance update 17
+- 2025-04-29: maintenance update 19
+- 2025-05-11: maintenance update 21
+- 2025-05-23: maintenance update 23
+- 2025-06-04: maintenance update 25
+- 2025-06-16: maintenance update 27
+- 2025-06-28: maintenance update 29
+- 2025-07-10: maintenance update 31
+- 2025-07-22: maintenance update 33
+- 2025-08-03: maintenance update 35
+- 2025-08-15: maintenance update 37
+- 2025-08-27: maintenance update 39
+- 2025-09-08: maintenance update 41
+- 2025-09-20: maintenance update 43
+- 2025-10-02: maintenance update 45
+- 2025-10-14: maintenance update 47
+- 2025-10-26: maintenance update 49
+- 2025-11-07: maintenance update 51
+- 2025-11-19: maintenance update 53
+- 2025-12-01: maintenance update 55
+- 2025-12-13: maintenance update 57
+- 2025-12-25: maintenance update 59
+- 2026-01-06: maintenance update 61
+- 2026-01-18: maintenance update 63
+- 2026-01-30: maintenance update 65
+- 2026-02-11: maintenance update 67
+- 2026-02-23: maintenance update 69
+- 2026-03-07: maintenance update 71
+- 2026-03-19: maintenance update 73
+- 2026-03-31: maintenance update 75
+- 2026-04-12: maintenance update 77
+- 2026-04-24: maintenance update 79
+- 2024-06-11: maintenance pass (2)
+- 2024-06-18: maintenance pass (2)
+- 2024-07-18: maintenance pass (7)
+- 2024-08-17: maintenance pass (12)
+- 2024-09-16: maintenance pass (17)
+- 2024-10-16: maintenance pass (22)
+- 2024-11-15: maintenance pass (27)
+- 2024-12-15: maintenance pass (32)
+- 2025-01-14: maintenance pass (37)
+- 2025-02-13: maintenance pass (42)
+- 2025-03-15: maintenance pass (47)

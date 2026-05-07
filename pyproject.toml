@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling==1.26.3"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pipeline-runtime"
+version = "1.0.0"
+description = "Production-oriented config-driven pipeline runtime with plugins, DAG execution, observability, and local ops tooling."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["PyYAML==6.0.2"]
+
+[project.scripts]
+pipeline-runtime = "pipeline_runtime.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.4", "ruff==0.6.9", "mypy==1.11.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pipeline_runtime"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+pretty = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_return_any = false
+disallow_untyped_defs = false
+no_implicit_optional = true
