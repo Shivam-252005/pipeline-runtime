@@ -63,6 +63,22 @@ And ensure your entry point group is:
 
 - `pipeline_runtime.processors`
 
+### Syslog normalization drops lines
+
+The syslog file normalizer intentionally ignores lines it cannot parse unless you enable strict mode.
+
+- To fail the command on any parse/normalize error:
+
+```bash
+pipeline-runtime security normalize-syslog-file --strict --input /var/log/auth.log --output /tmp/out.jsonl
+```
+
+- To capture bad lines for later analysis:
+
+```bash
+pipeline-runtime security normalize-syslog-file --error-output /tmp/bad-lines.log --input /var/log/auth.log --output /tmp/out.jsonl
+```
+
 ### Unwanted commit trailers
 
 If a tool automatically appends commit trailers you don’t want in this repository, remove them before pushing.
