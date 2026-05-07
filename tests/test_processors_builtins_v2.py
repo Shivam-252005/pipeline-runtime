@@ -6,6 +6,7 @@ from pipeline_runtime.core.schema import ObjectSchema, int_field, str_field
 from pipeline_runtime.errors import ValidationError
 from pipeline_runtime.processors.builtins import (
     cast_fields,
+    drop_null_paths,
     drop_paths,
     drop_keys,
     enrich_expressions,
@@ -69,6 +70,22 @@ def test_redact_paths_replaces_values() -> None:
     out = proc({"user": {"password": "secret"}, "token": "t"}, ProcessorContext(env="dev", strict=True))
     assert out["user"]["password"] == "***"
     assert out["token"] == "***"
+
+
+def test_drop_null_paths_drops_only_nulls() -> None:
+    ctx = ProcessorContext(env="dev", strict=True)
+    proc = drop_null_paths(["a", "user.email"])
+    out = proc({"a": None, "user": {"email": None, "id": "u1"}}, ctx)
+    assert "a" not in out
+    assert "email" not in out["user"]
+    assert out["user"]["id"] == "u1"
+
+
+def test_drop_null_paths_strict_rejects_non_null() -> None:
+    ctx = ProcessorContext(env="dev", strict=True)
+    proc = drop_null_paths(["a"])
+    with pytest.raises(ValidationError):
+        proc({"a": 1}, ctx)
 
 
 def test_enrich_expressions_adds_computed_fields() -> None:

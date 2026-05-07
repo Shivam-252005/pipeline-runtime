@@ -233,6 +233,36 @@ def redact_paths(paths: Iterable[str], *, replacement: Any = "***") -> Processor
     return _proc
 
 
+def drop_null_paths(paths: Iterable[str], *, strict: bool | None = None) -> Processor:
+    """Drop dotted paths only if their value is null/None.
+
+    Useful when ingesting payloads with optional fields where downstream schemas
+    treat explicit nulls differently from missing fields.
+    """
+
+    ps = [str(p) for p in paths]
+    ensure_no_paths_overlap(ps)
+
+    def _proc(payload: dict[str, Any], ctx: ProcessorContext) -> dict[str, Any]:
+        use_strict = ctx.strict if strict is None else bool(strict)
+        out = dict(payload)
+        issues: list[Issue] = []
+        for p in ps:
+            try:
+                cur = get_path(out, p)
+            except KeyError:
+                continue
+            if cur is None:
+                out = delete_path(out, p)
+            elif use_strict:
+                issues.append(Issue(parse_path(p), "expected null to drop", "type_error"))
+        if issues:
+            raise ValidationError("drop-null paths failed", issues)
+        return out
+
+    return _proc
+
+
 def enrich_expressions(mapping: Mapping[str, str], *, strict: bool | None = None) -> Processor:
     """Compute new values via expression language and store them at paths."""
 
