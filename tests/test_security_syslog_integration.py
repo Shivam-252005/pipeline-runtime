@@ -18,6 +18,16 @@ def test_parse_rfc3164_extracts_fields() -> None:
     assert "Failed password" in ev.message
 
 
+def test_parse_rfc3164_infers_year_near_boundary() -> None:
+    # RFC3164 has no year; the parser infers based on "now" around year boundaries.
+    from datetime import datetime, timezone
+
+    line = "Dec 31 23:59:59 host1 sshd[1]: test"
+    ev = parse_rfc3164(line, now=datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    assert ev.timestamp is not None
+    assert ev.timestamp.year == 2025
+
+
 def test_normalize_syslog_classifies_ssh_failure() -> None:
     line = "May  7 01:23:45 host1 sshd[1234]: Failed password for invalid user admin from 1.2.3.4 port 2222 ssh2"
     ev = parse_rfc3164(line)

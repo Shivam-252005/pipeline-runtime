@@ -56,15 +56,31 @@ _RFC3164 = re.compile(
 )
 
 
-def _parse_timestamp(mon: str, day: str, h: str, m: str, s: str, *, year: int | None = None) -> datetime:
+def _infer_year(mon: int, *, now: datetime) -> int:
+    # RFC3164 timestamps do not include year. In practice, syslog streams cross
+    # year boundaries; the common convention is to infer year based on "now".
+    # If we are in January and the event month is December, treat it as last year.
+    # If we are in December and the event month is January, treat it as next year.
+    now_utc = now.astimezone(timezone.utc) if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    if now_utc.month == 1 and mon == 12:
+        return now_utc.year - 1
+    if now_utc.month == 12 and mon == 1:
+        return now_utc.year + 1
+    return now_utc.year
+
+
+def _parse_timestamp(mon: str, day: str, h: str, m: str, s: str, *, year: int | None = None, now: datetime | None = None) -> datetime:
     mo = _MONTHS.get(mon)
     if mo is None:
         raise SyslogParseError(f"unknown month: {mon!r}")
-    y = int(year or datetime.now(tz=timezone.utc).year)
+    if year is None:
+        y = _infer_year(int(mo), now=(now or datetime.now(tz=timezone.utc)))
+    else:
+        y = int(year)
     return datetime(y, int(mo), int(day), int(h), int(m), int(s), tzinfo=timezone.utc)
 
 
-def parse_rfc3164(line: str) -> SyslogEvent:
+def parse_rfc3164(line: str, *, year: int | None = None, now: datetime | None = None) -> SyslogEvent:
     """Parse a common RFC3164 syslog line.
 
     This intentionally supports only a conservative subset that covers most
@@ -74,7 +90,7 @@ def parse_rfc3164(line: str) -> SyslogEvent:
     m = _RFC3164.match(raw)
     if not m:
         raise SyslogParseError("unsupported syslog format")
-    ts = _parse_timestamp(m.group("mon"), m.group("day"), m.group("h"), m.group("m"), m.group("s"))
+    ts = _parse_timestamp(m.group("mon"), m.group("day"), m.group("h"), m.group("m"), m.group("s"), year=year, now=now)
     pid = int(m.group("pid")) if m.group("pid") else None
     return SyslogEvent(
         raw=raw,
