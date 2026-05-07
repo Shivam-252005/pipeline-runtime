@@ -263,6 +263,37 @@ def drop_null_paths(paths: Iterable[str], *, strict: bool | None = None) -> Proc
     return _proc
 
 
+def coalesce_paths(out_path: str, sources: Iterable[str], *, strict: bool | None = None) -> Processor:
+    """Set `out_path` to the first non-null value found among `sources` paths."""
+
+    dst = str(out_path)
+    srcs = [str(s) for s in sources]
+    ensure_no_paths_overlap([dst, *srcs])
+
+    def _proc(payload: dict[str, Any], ctx: ProcessorContext) -> dict[str, Any]:
+        use_strict = ctx.strict if strict is None else bool(strict)
+        out = dict(payload)
+        issues: list[Issue] = []
+        found = False
+        for s in srcs:
+            try:
+                v = get_path(out, s)
+            except KeyError:
+                continue
+            if v is None:
+                continue
+            out = set_path(out, dst, v)
+            found = True
+            break
+        if use_strict and not found:
+            issues.append(Issue(parse_path(dst), "no non-null source value found", "missing_value"))
+        if issues:
+            raise ValidationError("coalesce failed", issues)
+        return out
+
+    return _proc
+
+
 def enrich_expressions(mapping: Mapping[str, str], *, strict: bool | None = None) -> Processor:
     """Compute new values via expression language and store them at paths."""
 

@@ -6,6 +6,7 @@ from pipeline_runtime.core.schema import ObjectSchema, int_field, str_field
 from pipeline_runtime.errors import ValidationError
 from pipeline_runtime.processors.builtins import (
     cast_fields,
+    coalesce_paths,
     drop_null_paths,
     drop_paths,
     drop_keys,
@@ -86,6 +87,20 @@ def test_drop_null_paths_strict_rejects_non_null() -> None:
     proc = drop_null_paths(["a"])
     with pytest.raises(ValidationError):
         proc({"a": 1}, ctx)
+
+
+def test_coalesce_paths_uses_first_non_null() -> None:
+    ctx = ProcessorContext(env="dev", strict=True)
+    proc = coalesce_paths("user.email", ["email", "user.contact.email"])
+    out = proc({"email": None, "user": {"contact": {"email": "a@b"}}}, ctx)
+    assert out["user"]["email"] == "a@b"
+
+
+def test_coalesce_paths_strict_errors_if_none_found() -> None:
+    ctx = ProcessorContext(env="dev", strict=True)
+    proc = coalesce_paths("x", ["a", "b"])
+    with pytest.raises(ValidationError):
+        proc({"a": None}, ctx)
 
 
 def test_enrich_expressions_adds_computed_fields() -> None:
