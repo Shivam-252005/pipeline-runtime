@@ -116,6 +116,52 @@ def normalize_keys(obj: dict[str, Any], *, lower: bool = True, strip: bool = Tru
     return out
 
 
+def delete_path_prune(obj: dict[str, Any], path: str) -> dict[str, Any]:
+    """Delete a path and prune empty parent objects.
+
+    Example: deleting `a.b` from `{"a": {"b": 1}}` yields `{}`.
+    """
+
+    parts = parse_path(path)
+    if not parts:
+        return {}
+
+    # Walk down to see if the full path exists as nested dicts.
+    cur: Any = obj
+    stack: list[tuple[dict[str, Any], str]] = []
+    for part in parts[:-1]:
+        if not isinstance(cur, dict) or part not in cur or not isinstance(cur[part], dict):
+            return dict(obj)
+        stack.append((cur, part))
+        cur = cur[part]
+    if not isinstance(cur, dict) or parts[-1] not in cur:
+        return dict(obj)
+
+    # Copy-on-write down the path.
+    out = dict(obj)
+    cur_out: dict[str, Any] = out
+    cur_in: Any = obj
+    out_stack: list[tuple[dict[str, Any], str]] = []
+    for part in parts[:-1]:
+        nxt_in = cur_in[part]
+        nxt_out = dict(nxt_in)
+        cur_out[part] = nxt_out
+        out_stack.append((cur_out, part))
+        cur_out = nxt_out
+        cur_in = nxt_in
+
+    cur_out.pop(parts[-1], None)
+
+    # Prune empty dicts back up.
+    for parent, key in reversed(out_stack):
+        child = parent.get(key)
+        if isinstance(child, dict) and not child:
+            parent.pop(key, None)
+        else:
+            break
+    return out
+
+
 def ensure_no_paths_overlap(paths: Iterable[str]) -> None:
     """Reject ambiguous path lists (e.g. `a` and `a.b`)."""
     parts = [parse_path(p) for p in paths]

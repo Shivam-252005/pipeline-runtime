@@ -5,6 +5,7 @@ import pytest
 from pipeline_runtime.processors.paths import (
     PathError,
     delete_path,
+    delete_path_prune,
     ensure_no_paths_overlap,
     get_path,
     has_path,
@@ -58,6 +59,15 @@ def test_delete_path_missing_is_noop() -> None:
     obj = {"a": {"b": 1}}
     assert delete_path(obj, "a.c") == obj
     assert delete_path(obj, "missing") == obj
+
+
+def test_delete_path_prune_removes_empty_parents() -> None:
+    obj = {"a": {"b": 1}}
+    assert delete_path_prune(obj, "a.b") == {}
+    # missing is still a copy (no mutation)
+    out = delete_path_prune(obj, "a.c")
+    assert out == obj
+    assert out is not obj
 
 
 def test_rename_path_moves_value() -> None:
