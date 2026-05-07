@@ -29,6 +29,7 @@ from .payload_validation import load_payload_schema, validate_jsonl_file, valida
 from .catalog import catalog_as_json_schema
 from .api_server import ApiServer, ApiServerConfig
 from .recipes import get_recipe, recipe_names
+from .integrations.security_logs import normalize_syslog_event, parse_rfc3164
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -124,6 +125,22 @@ def _build_parser() -> argparse.ArgumentParser:
 
     rec = sub.add_parser("recipes", help="List or print built-in config recipes")
     rec.add_argument("--name", type=str, default="", help="If set, print this recipe's YAML")
+
+    sec = sub.add_parser("security", help="Security log pipeline utilities")
+    sec_sub = sec.add_subparsers(dest="sec_cmd", required=True)
+
+    syslog_parse = sec_sub.add_parser("parse-syslog", help="Parse RFC3164 syslog into JSON")
+    syslog_parse.add_argument("--line", type=str, required=True, help="A single syslog line")
+    syslog_parse.add_argument("--pretty", action="store_true")
+
+    syslog_norm = sec_sub.add_parser("normalize-syslog", help="Normalize a syslog line to OCSF-like JSON")
+    syslog_norm.add_argument("--line", type=str, required=True)
+    syslog_norm.add_argument("--pretty", action="store_true")
+
+    syslog_file = sec_sub.add_parser("normalize-syslog-file", help="Normalize syslog file -> JSONL")
+    syslog_file.add_argument("--input", type=Path, required=True)
+    syslog_file.add_argument("--output", type=Path, required=True)
+    syslog_file.add_argument("--limit", type=int, default=0)
 
     dag = sub.add_parser("dag", help="Work with DAG specs (YAML/JSON)")
     dag_sub = dag.add_subparsers(dest="dag_cmd", required=True)
@@ -400,6 +417,51 @@ def main(argv: list[str] | None = None) -> int:
         for n in recipe_names():
             sys.stdout.write(n + "\n")
         return 0
+
+    if args.cmd == "security":
+        if args.sec_cmd == "parse-syslog":
+            try:
+                ev = parse_rfc3164(str(args.line))
+            except Exception as e:
+                sys.stderr.write(f"error: {e}\n")
+                return 2
+            sys.stdout.write(dumps_json(ev.to_dict(), pretty=bool(args.pretty)) + "\n")
+            return 0
+        if args.sec_cmd == "normalize-syslog":
+            try:
+                ev = parse_rfc3164(str(args.line))
+                out = normalize_syslog_event(ev).to_dict()
+            except Exception as e:
+                sys.stderr.write(f"error: {e}\n")
+                return 2
+            sys.stdout.write(dumps_json(out, pretty=bool(args.pretty)) + "\n")
+            return 0
+        if args.sec_cmd == "normalize-syslog-file":
+            lim = int(args.limit)
+            n = 0
+            rows: list[dict[str, Any]] = []
+            with args.input.open("r", encoding="utf-8") as f:
+                for line in f:
+                    if lim > 0 and n >= lim:
+                        break
+                    s = line.rstrip("\n")
+                    if not s.strip():
+                        continue
+                    try:
+                        ev = parse_rfc3164(s)
+                        out = normalize_syslog_event(ev).to_dict()
+                        rows.append(out)
+                        n += 1
+                        if len(rows) >= 1000:
+                            JsonlWriter(args.output).append(rows)
+                            rows = []
+                    except Exception:
+                        continue
+            if rows:
+                JsonlWriter(args.output).append(rows)
+            sys.stderr.write(f"rows_ok: {n}\n")
+            return 0
+        return 2
 
     if args.cmd == "plugins":
         from .plugins import load_plugin_names
