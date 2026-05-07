@@ -29,7 +29,7 @@ from .payload_validation import load_payload_schema, validate_jsonl_file, valida
 from .catalog import catalog_as_json_schema
 from .api_server import ApiServer, ApiServerConfig
 from .recipes import get_recipe, recipe_names
-from .integrations.security_logs import normalize_syslog_event, parse_rfc3164
+from .integrations.security_logs import JsonlSink, SplunkHecJsonlSink, normalize_syslog_event, parse_rfc3164
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -141,6 +141,11 @@ def _build_parser() -> argparse.ArgumentParser:
     syslog_file.add_argument("--input", type=Path, required=True)
     syslog_file.add_argument("--output", type=Path, required=True)
     syslog_file.add_argument("--limit", type=int, default=0)
+    syslog_file.add_argument("--format", choices=["normalized", "splunk-hec"], default="normalized")
+    syslog_file.add_argument("--hec-host", type=str, default="localhost")
+    syslog_file.add_argument("--hec-source", type=str, default="pipeline-runtime")
+    syslog_file.add_argument("--hec-sourcetype", type=str, default="pipeline_runtime:security")
+    syslog_file.add_argument("--hec-index", type=str, default="")
 
     dag = sub.add_parser("dag", help="Work with DAG specs (YAML/JSON)")
     dag_sub = dag.add_subparsers(dest="dag_cmd", required=True)
@@ -453,12 +458,30 @@ def main(argv: list[str] | None = None) -> int:
                         rows.append(out)
                         n += 1
                         if len(rows) >= 1000:
-                            JsonlWriter(args.output).append(rows)
+                            if args.format == "splunk-hec":
+                                SplunkHecJsonlSink(
+                                    args.output,
+                                    host=str(args.hec_host),
+                                    source=str(args.hec_source),
+                                    sourcetype=str(args.hec_sourcetype),
+                                    index=(str(args.hec_index) if str(args.hec_index) else None),
+                                ).write(rows)
+                            else:
+                                JsonlSink(args.output).write(rows)
                             rows = []
                     except Exception:
                         continue
             if rows:
-                JsonlWriter(args.output).append(rows)
+                if args.format == "splunk-hec":
+                    SplunkHecJsonlSink(
+                        args.output,
+                        host=str(args.hec_host),
+                        source=str(args.hec_source),
+                        sourcetype=str(args.hec_sourcetype),
+                        index=(str(args.hec_index) if str(args.hec_index) else None),
+                    ).write(rows)
+                else:
+                    JsonlSink(args.output).write(rows)
             sys.stderr.write(f"rows_ok: {n}\n")
             return 0
         return 2
