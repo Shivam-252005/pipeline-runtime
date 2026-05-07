@@ -61,6 +61,8 @@ See `CONTRIBUTING.md`.
 ## Docs
 
 - `docs/SECURITY_LOG_PIPELINE.md` (production workflow)
+- `docs/RUNBOOK_INCIDENT_RESPONSE.md`
+- `docs/ERROR_BUDGET.md`
 - `docs/CONFIG.md`
 - `docs/PROCESSORS.md`
 - `docs/PIPELINE_SPEC.md`
