@@ -1,0 +1,22 @@
+version: 1
+nodes:
+  - id: init
+    deps: []
+    op: noop
+    params: {}
+
+  - id: add_one
+    deps: [init]
+    op: merge
+    params:
+      extra:
+        one: 1
+
+  - id: sum
+    deps: [add_one]
+    op: add
+    params:
+      a: x
+      b: one
+      out: x2
+
