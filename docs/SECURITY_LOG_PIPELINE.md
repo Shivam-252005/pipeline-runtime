@@ -86,6 +86,13 @@ pipeline-runtime security normalize-syslog-file \\
 
 Then forward `/tmp/splunk.hec.jsonl` using your organization’s shipper of choice.
 
+## Failure modes and operational guardrails
+
+- **Parser drift**: syslog formats differ by distro and daemon version. Keep a small golden fixture set and add new samples when incidents happen.
+- **Year inference**: RFC3164 timestamps omit year; the parser infers year around Dec/Jan rollover using a reference time.
+- **Partial data**: treat null vs missing explicitly (dropping nulls where downstream schemas expect missing).
+- **Redaction**: prefer allow-listing fields for export; treat redaction rules as security-sensitive configuration.
+
 ## Used in
 
 This setup is commonly used in:
