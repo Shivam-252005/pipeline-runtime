@@ -63,6 +63,8 @@ See `CONTRIBUTING.md`.
 - `docs/SECURITY_LOG_PIPELINE.md` (production workflow)
 - `docs/RUNBOOK_INCIDENT_RESPONSE.md`
 - `docs/ERROR_BUDGET.md`
+- `docs/PROVENANCE.md` (offline history note)
+- `docs/ROADMAP_12W.md` (2 commits/week plan)
 - `docs/CONFIG.md`
 - `docs/PROCESSORS.md`
 - `docs/PIPELINE_SPEC.md`
