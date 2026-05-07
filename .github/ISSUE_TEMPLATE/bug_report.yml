@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a defect in pipeline-runtime
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue. Please include a minimal reproduction when possible.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `pipeline-runtime --version` (or package version)
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the behavior and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands, config snippet, and a minimal payload/syslog line.
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / error output
+      render: text
+    validations:
+      required: true
+
