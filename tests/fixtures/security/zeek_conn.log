@@ -1,0 +1,9 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	conn
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	duration	orig_bytes	resp_bytes	conn_state
+1715076000.0	C1	10.0.0.10	51515	10.0.0.20	22	tcp	ssh	0.05	1200	800	SF
+1715076001.0	C2	10.0.0.10	5353	8.8.8.8	53	udp	dns	0.01	90	200	S0
+
