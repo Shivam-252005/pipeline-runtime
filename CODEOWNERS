@@ -1,0 +1,6 @@
+* @security-platform
+/.github/ @security-platform
+/docs/ @security-platform
+/src/pipeline_runtime/integrations/security_logs/ @security-platform
+/tests/ @security-platform
+
